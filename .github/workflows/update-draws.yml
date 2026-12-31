@@ -1,0 +1,38 @@
+name: 每期自动更新开奖数据
+
+on:
+  schedule:
+    # 北京时间 21:45 / 22:30（开奖后）与次日 10:00 补抓，cron 为 UTC
+    - cron: "45 13 * * *"
+    - cron: "30 14 * * *"
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-draws
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 拉取福彩 / 体彩官方最新开奖
+        run: python3 scripts/update_draws.py
+      - name: 有新数据才提交
+        run: |
+          if git diff --quiet -- data/draws.json; then
+            echo "没有新一期数据，不提交。"
+            exit 0
+          fi
+          git config user.name "orange-lottery-bot"
+          git config user.email "actions@github.com"
+          git add data/draws.json
+          git commit -m "自动更新开奖数据 $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
