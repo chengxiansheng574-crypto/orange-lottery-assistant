@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>橙子选号助手｜双色球·大乐透统计选号</title>
+<meta name="description" content="根据最近开奖做冷热、遗漏、和值、奇偶与区间统计的双色球和大乐透选号工具。仅供娱乐，理性购彩。">
+<style>
+:root{--bg:#0d1020;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--text:#f6f3ec;--muted:#b9b4c8;--orange:#ff8a1e;--orange2:#ffb347;--red:#e83a2e;--blue:#2470d8;--green:#35c48d}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(900px 500px at 15% -5%,#4a2a6b 0,transparent 55%),radial-gradient(800px 500px at 95% 0,#7a3410 0,transparent 50%),var(--bg);color:var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;padding:26px 10px 8px}.logo{font-size:15px;letter-spacing:.35em;color:var(--orange2);font-weight:700}
+h1{font-size:clamp(30px,6vw,52px);margin:10px 0 8px;line-height:1.15}h1 em{font-style:normal;background:linear-gradient(90deg,var(--orange),#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);line-height:1.7;max-width:720px;margin:0 auto}
+.warn{margin:18px auto 0;max-width:820px;background:rgba(255,138,30,.12);border:1px solid rgba(255,138,30,.4);border-radius:14px;padding:11px 16px;font-size:13.5px;line-height:1.65;color:#ffd9ae}
+.tabs{display:flex;gap:10px;justify-content:center;margin:24px 0 6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:13px 30px;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer}
+.tab.on{background:linear-gradient(135deg,var(--orange),#ff5f1e);border-color:transparent;box-shadow:0 10px 28px rgba(255,110,30,.4)}
+.meta{text-align:center;color:var(--muted);font-size:13.5px;margin:8px 0 4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px;backdrop-filter:blur(8px)}
+h2{margin:0 0 6px;font-size:21px}h2 .tag{font-size:12px;background:rgba(53,196,141,.18);color:#7fe6c0;border-radius:999px;padding:3px 10px;vertical-align:3px;margin-left:8px;font-weight:700}
+.desc{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.insight{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:13px}
+.insight b{display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:600}
+.insight .big{font-size:19px;font-weight:800;line-height:1.45}
+.draws{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:600;font-size:13px}
+.ball{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;color:#fff;margin-right:4px;background:radial-gradient(circle at 32% 28%,#ff9a8a,var(--red) 55%,#8f1409);box-shadow:inset -3px -5px 8px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35)}
+.ball.blue{background:radial-gradient(circle at 32% 28%,#9cc8ff,var(--blue) 55%,#0d3f7d)}
+.ball.sm{width:26px;height:26px;font-size:12px}
+.freq{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.fcell{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.fcell .n{font-weight:800}.fcell .bar{height:5px;background:rgba(255,255,255,.12);border-radius:99px;margin:7px 6px 5px;overflow:hidden}
+.fcell .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),#ffd166)}
+.fcell small{color:var(--muted);font-size:11px;line-height:1.45;display:block}
+.ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ai{border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--text);border-radius:16px;padding:15px;text-align:left;cursor:pointer}
+.ai.on{border-color:var(--orange);background:rgba(255,138,30,.13);box-shadow:0 8px 24px rgba(255,110,30,.22)}
+.ai .face{font-size:26px}.ai h3{margin:7px 0 5px;font-size:16.5px}.ai p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+select,input[type=text],textarea{background:rgba(0,0,0,.32);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font-size:15px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.09);color:var(--text);border-radius:12px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.btn.main{background:linear-gradient(135deg,var(--orange),#ff5f1e);border:none;padding:14px 34px;font-size:17px;box-shadow:0 12px 30px rgba(255,110,30,.42)}
+.btn:active{transform:scale(.98)}
+.result{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px}
+.result .balls{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.result .ball{width:40px;height:40px;font-size:16px}
+.stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.stat{background:rgba(255,255,255,.08);border-radius:999px;padding:5px 12px;font-size:13px;color:#e8e2f2}
+.stat b{color:#ffd166}
+.result .ops{margin-top:11px;display:flex;gap:8px;flex-wrap:wrap}.result .ops .btn{padding:7px 14px;font-size:13.5px}
+.numgrid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.num{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-weight:700;cursor:pointer}
+.num.dan{background:linear-gradient(135deg,var(--orange),#ff5f1e);border:none}
+.num.exc{background:rgba(255,255,255,.04);color:#666;text-decoration:line-through}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:none;background:transparent;color:var(--muted);padding:9px 18px;font-size:14.5px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--orange);color:#fff}
+textarea{width:100%;min-height:118px;line-height:1.7;font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
+.fav{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:9px;flex-wrap:wrap}
+.empty{color:var(--muted);font-size:14px;line-height:1.7}
+.pro{background:linear-gradient(135deg,rgba(255,138,30,.2),rgba(255,95,30,.07));border-color:rgba(255,138,30,.45)}
+.price{font-size:30px;font-weight:900;color:#ffd166}.price small{font-size:14px;color:var(--muted);font-weight:600}
+ul.tick{margin:10px 0;padding-left:20px;line-height:2;color:#e8e2f2;font-size:14.5px}
+a{color:#ffb347}footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.9;margin-top:30px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#1d2138;border:1px solid var(--line);color:var(--text);padding:12px 22px;border-radius:999px;font-size:14.5px;transition:.3s;opacity:0;z-index:9;max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%);opacity:1}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(53,196,141,.1);border:1px solid rgba(53,196,141,.35);border-radius:14px;padding:11px 14px;font-size:13.5px;line-height:1.6;margin-bottom:14px}
+.status .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hook{margin-top:14px;background:linear-gradient(135deg,rgba(255,138,30,.18),rgba(255,95,30,.06));border:1px solid rgba(255,138,30,.45);border-radius:16px;padding:16px}
+.hook h3{margin:0 0 7px}.hook p{color:#e8e2f2;line-height:1.7;font-size:14px;margin:0 0 12px}
+.locked{filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}
+.compare{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px;min-width:0}
+.compare th,.compare td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:normal}
+.compare td:nth-child(2),.compare td:nth-child(3){text-align:center}
+.probadge{background:linear-gradient(135deg,var(--orange),#ff5f1e);color:#fff;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;vertical-align:2px}
+@media(max-width:560px){section{padding:16px}.result .ball{width:36px;height:36px}.btn.main{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">ORANGE LOTTERY LAB</div>
+  <h1>橙子<em>选号助手</em></h1>
+  <p class="sub">六位 AI 分析员先读取最近开奖，再按各自的统计偏好帮你整理号码：冷热、遗漏、和值、奇偶、区间、跨度一次看清。</p>
+  <div class="warn">先说清：彩票开奖是随机的，历史统计不能预测下一期，也不能提高中奖概率。本工具只做数据整理和娱乐选号，请理性购彩、量力而行，未成年人禁止购彩。</div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-mode="ssq">双色球</button>
+  <button class="tab" data-mode="dlt">大乐透</button>
+</div>
+<p class="meta" id="metaLine"></p>
+
+<section>
+  <h2>最近开奖分析<span class="tag" id="dataTag"></span></h2>
+  <div class="status"><span class="dot"></span><span id="autoStatus">正在检查最新开奖数据…</span><button class="btn" id="refreshDataBtn" style="padding:7px 14px;font-size:13.5px;margin-left:auto">立即检查更新</button></div>
+  <div class="controls" style="margin:0 0 14px">
+    <span class="empty">分析范围</span>
+    <span class="seg" id="windowSeg">
+      <button data-window="10" class="on">最近10期 · 免费</button>
+      <button data-window="30">最近30期 <span class="probadge">Pro</span></button>
+      <button data-window="50">最近50期 <span class="probadge">Pro</span></button>
+    </span>
+  </div>
+  <p class="desc" id="analysisDesc"></p>
+  <div class="grid" id="insights"></div>
+  <div id="deepHook"></div>
+  <h3 style="margin:20px 0 4px">最近 10 期开奖</h3>
+  <div class="draws"><table><thead><tr><th>期号</th><th>日期</th><th>开奖号码</th><th>和值</th><th>奇偶</th><th>区间</th></tr></thead><tbody id="drawRows"></tbody></table></div>
+  <h3 style="margin:20px 0 4px" id="freqTitle"></h3>
+  <p class="desc" id="freqDesc"></p>
+  <div class="freq" id="freqGrid"></div>
+</section>
+
+<section>
+  <h2>AI 分析员选号</h2>
+  <p class="desc" id="aiDesc"></p>
+  <div class="ai-grid" id="aiGrid"></div>
+  <div class="controls">
+    <label>生成
+      <select id="countSel"><option value="1">1 组 · 免费</option><option value="5" selected>5 组 · 免费</option><option value="10">10 组 · 免费</option><option value="100">100 组批量筛选 · Pro</option></select>
+    </label>
+    <button class="btn main" id="genBtn">按这位分析员的思路生成</button>
+    <button class="btn" id="copyAllBtn">复制全部</button>
+  </div>
+  <p class="desc" style="margin-top:10px">免费版一次最多 10 组。选 100 组可以先免费体验一次：先看前 20 组和整批统计，其余 80 组开通 Pro 后解锁复制与导出。</p>
+  <div id="results"><p class="empty">还没生成。选一位分析员，点上面的按钮试试。</p></div>
+  <div id="batchHook"></div>
+</section>
+
+<section>
+  <h2>自定义胆码 / 排除号码</h2>
+  <p class="desc">先选模式，再点号码。胆码会固定出现在每一组里；排除的号码不会出现。只作用于<span id="customZoneName">红球</span>。</p>
+  <div class="controls" style="margin-top:0">
+    <span class="seg"><button id="segDan" class="on">设胆码</button><button id="segExc">排除号码</button></span>
+    <button class="btn" id="clearCustom">清空</button>
+    <span class="empty" id="customInfo"></span>
+  </div>
+  <div class="numgrid" id="numGrid"></div>
+</section>
+
+<section>
+  <h2>开奖数据自动更新</h2>
+  <p class="desc">上线到 GitHub Pages 后，系统会在每天开奖后自动从福彩、体彩官方接口拉取最新 100 期并更新本站数据，页面打开时自动读取，你不用手动填。下面是备用手动入口：自动数据万一延迟，也可以把最新号码加到第一行（一行一期，最新在最上面）先行分析。</p>
+  <textarea id="drawInput" spellcheck="false"></textarea>
+  <div class="controls">
+    <button class="btn main" id="applyDraws" style="padding:12px 26px;font-size:15.5px">应用并重新分析</button>
+    <button class="btn" id="resetDraws">恢复自动更新数据</button>
+  </div>
+</section>
+
+<section>
+  <h2>对奖小工具</h2>
+  <p class="desc">填入开奖号码，一键核对你收藏的号码中了几等奖。也可以直接用最近一期试算。</p>
+  <div class="controls" style="margin-top:0">
+    <input type="text" id="winMain" placeholder="主区号码，如 05 07 15 18 27 32" size="26">
+    <input type="text" id="winSpecial" placeholder="特别号，如 03" size="14">
+    <button class="btn" id="checkBtn">核对收藏</button>
+    <button class="btn" id="checkLatestBtn">用最近一期核对</button>
+  </div>
+  <div id="checkOut"></div>
+</section>
+
+<section>
+  <h2>我的收藏</h2>
+  <p class="desc" id="favDesc">收藏保存在本机浏览器，不上传。免费版每个彩种可收藏 5 组，Pro 不限数量并可分组、批量对奖。换手机或清缓存会丢失，重要号码请导出备份。</p>
+  <div class="controls" style="margin-top:0">
+    <button class="btn" id="exportBtn">导出收藏 TXT</button>
+    <button class="btn" id="clearFavBtn">清空收藏</button>
+  </div>
+  <div id="favList"></div>
+</section>
+
+<section class="pro">
+  <h2>橙子 Pro</h2>
+  <p class="desc">免费版够日常选号。Pro 卖的是效率工具，不是“预测号码”——谁向你保证中奖，谁就是在骗你。</p>
+  <div class="grid">
+    <div class="insight"><b>Pro 月度</b><span class="price">¥9.9<small> /月</small></span></div>
+    <div class="insight"><b>Pro 年付</b><span class="price">¥69<small> /年</small></span></div>
+  </div>
+  <table class="compare">
+    <tr><th>功能</th><th>免费版</th><th>Pro</th></tr>
+    <tr><td>最近开奖分析</td><td>最近 10 期</td><td>30 / 50 / 100 期深度图表</td></tr>
+    <tr><td>AI 分析员生成</td><td>一次最多 10 组</td><td>一次 100 组 + 条件筛选</td></tr>
+    <tr><td>收藏号码</td><td>每彩种 5 组</td><td>不限数量 + 分组管理</td></tr>
+    <tr><td>开奖后对奖</td><td>手动核对收藏</td><td>批量自动对奖 + 历史记录</td></tr>
+    <tr><td>导出</td><td>TXT</td><td>Excel / 图片</td></tr>
+  </table>
+  <p class="desc" style="margin-top:14px">可以先免费体验一次 100 组批量生成和 30 期深度分析预览，觉得省时间再开通。价格和权益都写在明处，不搞虚假倒计时，也不承诺中奖。</p>
+  <a class="btn main" style="display:inline-block;text-decoration:none;padding:13px 30px;font-size:16px" href="https://afdian.com/a/orangetoolbox" target="_blank" rel="noopener">去爱发电开通 Pro</a>
+  <p class="desc" style="margin-top:12px">在爱发电赞助 Pro 档位后，站长会私信发你兑换码，在下面输入即可解锁。兑换码从兑换当天起算，月度 31 天、年度 366 天。</p>
+  <div class="controls">
+    <input type="text" id="redeemInput" placeholder="输入兑换码，如 ORANGE-XXXX-XXXX-XXXX-XXXX" size="34" autocomplete="off">
+    <button class="btn main" id="redeemBtn" style="padding:12px 26px;font-size:15.5px">兑换解锁 Pro</button>
+    <button class="btn" id="proLogoutBtn" style="display:none">退出 Pro</button>
+  </div>
+  <p class="desc" id="proStatus" style="margin-top:10px"></p>
+</section>
+
+<section>
+  <h2>概率说清楚</h2>
+  <p class="desc" id="probText"></p>
+  <p class="desc">一个真实有用的小知识：选号不能提高中奖概率，但避开生日日期、顺子、整齐图案这类太多人爱选的组合，万一中大奖时，理论上能减少和别人分奖的可能。“避热门派”分析员就是按这个思路工作的。</p>
+</section>
+
+<footer>
+  开奖结果以官方公布为准：<a href="https://www.cwl.gov.cn/" target="_blank" rel="noopener">中国福利彩票</a> · <a href="https://www.lottery.gov.cn/" target="_blank" rel="noopener">中国体育彩票</a><br>
+  橙子选号助手 · 仅供娱乐与数据整理 · 理性购彩，量力而行
+</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const BUILTIN={
+ssq:[
+{issue:'2026150',date:'2026-12-29',main:[5,7,15,18,27,32],special:[3]},
+{issue:'2026149',date:'2026-12-27',main:[2,6,17,19,24,27],special:[12]},
+{issue:'2026148',date:'2026-12-24',main:[4,13,19,22,23,29],special:[13]},
+{issue:'2026147',date:'2026-12-22',main:[9,10,17,19,29,33],special:[12]},
+{issue:'2026146',date:'2026-12-20',main:[2,11,13,15,25,31],special:[14]},
+{issue:'2026145',date:'2026-12-17',main:[4,9,10,14,22,32],special:[10]},
+{issue:'2026144',date:'2026-12-15',main:[10,13,27,30,31,32],special:[8]},
+{issue:'2026143',date:'2026-12-13',main:[7,15,17,21,27,30],special:[14]},
+{issue:'2026142',date:'2026-12-10',main:[1,3,5,15,21,22],special:[8]},
+{issue:'2026141',date:'2026-12-08',main:[10,15,20,28,32,33],special:[1]}],
+dlt:[
+{issue:'26150',date:'2026-12-30',main:[2,5,23,32,35],special:[8,9]},
+{issue:'26149',date:'2026-12-28',main:[1,15,18,23,33],special:[6,7]},
+{issue:'26148',date:'2026-12-26',main:[4,10,23,28,33],special:[4,9]},
+{issue:'26147',date:'2026-12-23',main:[2,17,18,23,32],special:[5,12]},
+{issue:'26146',date:'2026-12-21',main:[2,11,15,21,25],special:[2,12]},
+{issue:'26145',date:'2026-12-19',main:[13,16,17,25,29],special:[1,10]},
+{issue:'26144',date:'2026-12-16',main:[11,23,24,26,31],special:[6,12]},
+{issue:'26143',date:'2026-12-14',main:[1,4,21,25,28],special:[6,10]},
+{issue:'26142',date:'2026-12-12',main:[13,23,28,31,35],special:[3,9]},
+{issue:'26141',date:'2026-12-09',main:[1,2,6,18,34],special:[8,11]}]};
+const CFG={
+ssq:{name:'双色球',mainMax:33,mainPick:6,specialMax:16,specialPick:1,mainName:'红球',specialName:'蓝球',prob:'1 / 17,721,088',days:'每周二、四、日 21:15 左右开奖'},
+dlt:{name:'大乐透',mainMax:35,mainPick:5,specialMax:12,specialPick:2,mainName:'前区',specialName:'后区',prob:'1 / 21,425,712',days:'每周一、三、六 21:25 左右开奖'}};
+const STRATEGIES=[
+{id:'hot',face:'🔥',name:'近期热号派',desc:'根据最近开奖，给近期出现频繁的号码更高权重。'},
+{id:'omission',face:'🧊',name:'遗漏观察派',desc:'根据最近开奖，偏好久未开出的号码。注意：遗漏久不代表更容易开出。'},
+{id:'balanced',face:'⚖️',name:'均衡派',desc:'结合近期和值与奇偶走势，让组合结构保持均衡。'},
+{id:'zone',face:'🧭',name:'区间派',desc:'看最近各区间出号分布，偏好覆盖更分散的组合。'},
+{id:'anti',face:'🦉',name:'避热门派',desc:'避开生日号、顺子等热门组合，降低中大奖时分奖的可能。'},
+{id:'random',face:'🎲',name:'纯随机派',desc:'不看任何走势，完全随机。说句实话，它的概率和任何一派相同。'}];
+let mode='ssq',strategy='balanced',pickMode='dan',windowSize=10,batchLocked=false;
+let dan=new Set(),exc=new Set(),results=[];
+let draws=loadDraws();
+let dataUpdatedAt=localStorage.getItem('orange-lottery-updated-at')||'';
+let manualOverride=localStorage.getItem('orange-lottery-manual')==='1';
+const EMBEDDED_PRO_CODES=[{"hash": "10a202b52e5f7e94c969976d3f1d898adf693539295feadf830dce09571f4daf", "plan": "month", "days": 31}, {"hash": "9cf34b16c9a3d2c5af45f3db93a46d048798e3bf3cafec60ddada0ab165eb3b8", "plan": "month", "days": 31}, {"hash": "56cefcafdc3e779371df24f27d424f883b6e84e9caedf9cb7816d34e78440e15", "plan": "month", "days": 31}, {"hash": "1df3f90697602b54c5c89676fb3ae3120a01633bd656da7c86693b76551151ea", "plan": "month", "days": 31}, {"hash": "1a15b33e0c02c3b2f4d1f309448a05916df9a0c2044bdc821e3a4063ac91ad2e", "plan": "month", "days": 31}, {"hash": "a241ba0165402d7d3ea0a4bd959da2eb35067dd2f496c75d2099ba02c0535fd9", "plan": "month", "days": 31}, {"hash": "c392c8ffcac8251c009a2619998b0209db3f843cdbc1b5abf9009fef2951735c", "plan": "month", "days": 31}, {"hash": "347b17f20cdce9a97f6a42b4cfc528d7faa559da30b9b66183d95463541b9173", "plan": "month", "days": 31}, {"hash": "24a112ad9bc2220cca4647ed5aa461288d56448ad5f511fac4bd16d980b73626", "plan": "month", "days": 31}, {"hash": "ac5050b804cb77164e842936b322e4c46f894bad1d74a43ca64606e37db1d1b7", "plan": "month", "days": 31}, {"hash": "031f7b1bd96c0c272033c782484f8a60e8ad9025722ce88a8830ead3d5462d91", "plan": "year", "days": 366}, {"hash": "6f7539d0e301b03a544ea5e14d67afb91429de038b6a8e09dde15480f2643624", "plan": "year", "days": 366}, {"hash": "9217b9cc974ec4b6bf6fea77b4740a74fe91abcca0edcaa69ec91fc8f1fe4730", "plan": "year", "days": 366}, {"hash": "daee25229ecab2f6ecbe192c46ffe109a257d0313453bf50cec281647e26304c", "plan": "year", "days": 366}, {"hash": "50a4579cfc1260d60a24b2de29ca96f2a019f25b0cbfdb51579e0542d0e74d83", "plan": "year", "days": 366}, {"hash": "c994150d3c57a17a389b0f38d2e285a140dd7d549d5cbc35c9394a9582048159", "plan": "owner", "days": 36500}];
+let proState=null;
+try{proState=JSON.parse(localStorage.getItem('orange-lottery-pro')||'null');}catch(e){proState=null;}
+function isPro(){return !!(proState&&(proState.plan==='owner'||proState.expiresAt>Date.now()));}
+function renderProStatus(){
+  const el=$('proStatus');if(!el)return;
+  if(isPro()){
+    const d=new Date(proState.expiresAt);
+    el.innerHTML=proState.plan==='owner'
+      ?'👑 站长模式已开启：全部功能永久免费，不限次数、不限收藏、不用续费。'
+      :'✅ Pro 已解锁（'+(proState.plan==='year'?'年度':'月度')+'），有效期至 '+d.toLocaleDateString('zh-CN')+'。100 组批量生成、30/50 期深度分析、收藏不限数量均已开放。';
+    $('proLogoutBtn').style.display='';
+  }else{
+    el.textContent=proState?'Pro 已到期，输入新的兑换码即可续期，收藏和数据都还在。':'当前为免费版。赞助后输入兑换码，这里会显示 Pro 有效期。';
+    $('proLogoutBtn').style.display='none';
+  }
+}
+async function sha256Hex(text){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function redeemCode(raw){
+  const code=(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!code){toast('先输入兑换码');return;}
+  let list=EMBEDDED_PRO_CODES;
+  try{
+    const res=await fetch('data/pro-codes.json?ts='+Date.now(),{cache:'no-store'});
+    if(res.ok){const data=await res.json();if(Array.isArray(data.codes)&&data.codes.length)list=data.codes;}
+  }catch(e){/* offline / single-file: use embedded hashes */}
+  const hash=await sha256Hex('orange-pro:'+code);
+  const hit=list.find(c=>c.hash===hash);
+  if(!hit){toast('兑换码不对，检查一下有没有输错');return;}
+  const base=isPro()?proState.expiresAt:Date.now();
+  proState={plan:hit.plan,expiresAt:base+hit.days*86400000,redeemedAt:Date.now()};
+  localStorage.setItem('orange-lottery-pro',JSON.stringify(proState));
+  batchLocked=false;renderAll();
+  toast(hit.plan==='owner'?'站长模式已开启，全部功能永久免费':'Pro 解锁成功，有效期至 '+new Date(proState.expiresAt).toLocaleDateString('zh-CN'));
+}
+let favorites=JSON.parse(localStorage.getItem('orange-lottery-favs')||'[]');
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function loadDraws(){try{const s=JSON.parse(localStorage.getItem('orange-lottery-draws'));if(s&&s.ssq&&s.dlt)return s;}catch(e){}return JSON.parse(JSON.stringify(BUILTIN));}
+function cfg(){return CFG[mode];}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+function analyze(){
+  const c=cfg(),ds=draws[mode].slice(0,windowSize);
+  const freq={},sfreq={},omit={},somit={};
+  for(let i=1;i<=c.mainMax;i++){freq[i]=0;omit[i]=ds.length;}
+  for(let i=1;i<=c.specialMax;i++){sfreq[i]=0;somit[i]=ds.length;}
+  ds.forEach((d,idx)=>{d.main.forEach(n=>{freq[n]++;if(omit[n]===ds.length)omit[n]=idx;});
+    d.special.forEach(n=>{sfreq[n]++;if(somit[n]===ds.length)somit[n]=idx;});});
+  const byFreq=Object.keys(freq).map(Number).sort((a,b)=>freq[b]-freq[a]||omit[a]-omit[b]);
+  const byOmit=Object.keys(omit).map(Number).sort((a,b)=>omit[b]-omit[a]||freq[a]-freq[b]);
+  const sums=ds.map(d=>d.main.reduce((a,b)=>a+b,0));
+  const avgSum=sums.reduce((a,b)=>a+b,0)/ds.length;
+  const oddTotal=ds.reduce((a,d)=>a+d.main.filter(n=>n%2).length,0);
+  const oddRatio=oddTotal/(ds.length*c.mainPick);
+  let repeats=0;for(let i=0;i<ds.length-1;i++)repeats+=ds[i].main.filter(n=>ds[i+1].main.includes(n)).length;
+  const zones=[0,0,0];ds.forEach(d=>d.main.forEach(n=>zones[Math.min(2,Math.floor((n-1)/(c.mainMax/3)))]++));
+  const sHot=Object.keys(sfreq).map(Number).sort((a,b)=>sfreq[b]-sfreq[a]||somit[a]-somit[b]);
+  return{freq,sfreq,omit,somit,hot:byFreq.slice(0,6),cold:byOmit.slice(0,6),avgSum,oddRatio,avgRepeat:repeats/Math.max(1,ds.length-1),zones,sHot:sHot.slice(0,4),latest:ds[0]};
+}
+function ball(n,blue,sm){return `<span class="ball${blue?' blue':''}${sm?' sm':''}">${pad(n)}</span>`;}
+function statsOf(main){
+  const c=cfg(),sum=main.reduce((a,b)=>a+b,0),odd=main.filter(n=>n%2).length;
+  const big=main.filter(n=>n>c.mainMax/2).length;
+  const zones=[0,0,0];main.forEach(n=>zones[Math.min(2,Math.floor((n-1)/(c.mainMax/3)))]++);
+  let cons=0;for(let i=1;i<main.length;i++)if(main[i]===main[i-1]+1)cons++;
+  const diffs=new Set();for(let i=0;i<main.length;i++)for(let j=i+1;j<main.length;j++)diffs.add(main[j]-main[i]);
+  return{sum,odd,big,zones,span:main[main.length-1]-main[0],cons,ac:diffs.size-(main.length-1)};
+}
+function renderAll(){
+  const c=cfg(),a=analyze(),ds=draws[mode];
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.mode===mode));
+  $('metaLine').textContent=`${c.name}：${c.mainName} 1–${c.mainMax} 选 ${c.mainPick}，${c.specialName} 1–${c.specialMax} 选 ${c.specialPick} · ${c.days} · 一等奖概率 ${c.prob}`;
+  $('dataTag').textContent=`分析最近 ${Math.min(windowSize,ds.length)} 期 · 数据共 ${ds.length} 期`;
+  document.querySelectorAll('#windowSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.window===windowSize));
+  if(manualOverride)$('autoStatus').textContent='当前使用你手动粘贴的数据。点“恢复自动更新数据”可切回每期自动更新。';
+  else if(dataUpdatedAt)$('autoStatus').textContent=`自动更新已开启 · 数据更新于 ${dataUpdatedAt} · 双色球最新 ${draws.ssq[0].issue} 期，大乐透最新 ${draws.dlt[0].issue} 期`;
+  $('analysisDesc').textContent=`分析员已根据最近 ${Math.min(windowSize,ds.length)} 期开奖（最新 ${a.latest.issue} 期，${a.latest.date||''}）算出下面的冷热、遗漏与走势。它们描述的是过去，不预示未来。`;
+  $('insights').innerHTML=[
+    ['近期热号',a.hot.map(n=>ball(n,false,true)).join('')],
+    ['遗漏较久',a.cold.map(n=>ball(n,false,true)).join('')],
+    [c.specialName+'近期热门',a.sHot.map(n=>ball(n,true,true)).join('')],
+    ['平均和值',`<span class="big">${a.avgSum.toFixed(1)}</span>`],
+    ['奇数占比',`<span class="big">${Math.round(a.oddRatio*100)}%</span>`],
+    ['平均重号',`<span class="big">${a.avgRepeat.toFixed(1)} 个/期</span>`],
+    ['区间出号比',`<span class="big">${a.zones.join(' : ')}</span>`],
+    ['最新一期',a.latest.main.map(n=>ball(n,false,true)).join('')+a.latest.special.map(n=>ball(n,true,true)).join('')]
+  ].map(([k,v])=>`<div class="insight"><b>${k}</b>${v}</div>`).join('');
+  $('drawRows').innerHTML=ds.slice(0,10).map(d=>{const s=statsOf(d.main);return `<tr><td>${d.issue}</td><td>${d.date||'—'}</td><td>${d.main.map(n=>ball(n,false,true)).join('')}${d.special.map(n=>ball(n,true,true)).join('')}</td><td>${s.sum}</td><td>${s.odd}:${c.mainPick-s.odd}</td><td>${s.zones.join('-')}</td></tr>`;}).join('');
+  $('freqTitle').textContent=c.mainName+'冷热与遗漏';
+  $('freqDesc').textContent=`柱子是最近 ${Math.min(windowSize,ds.length)} 期出现次数，下方是遗漏期数（距上次开出隔了几期）。`;
+  const maxF=Math.max(1,...Object.values(a.freq));
+  $('freqGrid').innerHTML=Array.from({length:c.mainMax},(_,i)=>i+1).map(n=>
+    `<div class="fcell"><span class="n">${pad(n)}</span><div class="bar"><i style="width:${a.freq[n]/maxF*100}%"></i></div><small>出现 ${a.freq[n]} 次<br>遗漏 ${a.omit[n]} 期</small></div>`).join('');
+  $('aiDesc').textContent=`六位分析员都已读取最近 ${Math.min(windowSize,ds.length)} 期数据：热号派盯着 ${a.hot.slice(0,3).map(pad).join('、')} 这类近期高频号，遗漏派盯着 ${a.cold.slice(0,3).map(pad).join('、')} 这类久未开出的号，均衡派参考近期平均和值 ${a.avgSum.toFixed(0)} 附近的结构。`;
+  $('aiGrid').innerHTML=STRATEGIES.map(s=>`<button class="ai${strategy===s.id?' on':''}" data-s="${s.id}"><span class="face">${s.face}</span><h3>${s.name}</h3><p>${s.desc}</p></button>`).join('');
+  document.querySelectorAll('.ai').forEach(b=>b.onclick=()=>{strategy=b.dataset.s;renderAll();});
+  $('customZoneName').textContent=c.mainName;
+  renderNumGrid();renderResults();renderFavs();renderProStatus();
+  $('drawInput').value=ds.slice(0,30).map(d=>`${d.main.map(pad).join(' ')} + ${d.special.map(pad).join(' ')}`).join('\n');
+  $('winMain').placeholder=c.mainName+'号码，如 '+a.latest.main.map(pad).join(' ');
+  $('winSpecial').placeholder=c.specialName+'，如 '+a.latest.special.map(pad).join(' ');
+  $('probText').textContent=`${c.name}一等奖概率是 ${c.prob}。每一组号码的概率完全相同，冷热、遗漏、走势图都改变不了这一点。买彩票请把它当娱乐消费，别当投资，更别借钱追号。`;
+}
+function renderNumGrid(){
+  const c=cfg();
+  $('numGrid').innerHTML=Array.from({length:c.mainMax},(_,i)=>i+1).map(n=>
+    `<button class="num${dan.has(n)?' dan':''}${exc.has(n)?' exc':''}" data-n="${n}">${pad(n)}</button>`).join('');
+  document.querySelectorAll('.num').forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n;
+    if(pickMode==='dan'){dan.has(n)?dan.delete(n):(dan.size<cfg().mainPick?dan.add(n):toast('胆码最多 '+cfg().mainPick+' 个'));exc.delete(n);}
+    else{exc.has(n)?exc.delete(n):exc.add(n);dan.delete(n);}
+    renderNumGrid();
+  });
+  $('customInfo').textContent=`胆码：${[...dan].sort((x,y)=>x-y).map(pad).join(' ')||'无'}　排除：${[...exc].sort((x,y)=>x-y).map(pad).join(' ')||'无'}`;
+}
+function weightedPick(pool,weights,count){
+  const p=[...pool],w=[...weights],out=[];
+  while(out.length<count&&p.length){
+    let total=w.reduce((a,b)=>a+b,0),r=Math.random()*total,i=0;
+    while(r>w[i]){r-=w[i];i++;}
+    out.push(p[i]);p.splice(i,1);w.splice(i,1);
+  }
+  return out;
+}
+function scoreCandidate(main,a){
+  const c=cfg(),s=statsOf(main);let score=Math.random()*2;
+  if(strategy==='hot')score+=main.reduce((t,n)=>t+a.freq[n]*2.2,0);
+  else if(strategy==='omission')score+=main.reduce((t,n)=>t+a.omit[n]*1.6,0);
+  else if(strategy==='balanced')score+=20-Math.abs(s.sum-a.avgSum)/4-Math.abs(s.odd-c.mainPick/2)*3+s.zones.filter(z=>z>0).length*2;
+  else if(strategy==='zone')score+=s.zones.filter(z=>z>0).length*6-Math.max(...s.zones)*2+main.reduce((t,n)=>t+a.freq[n]*.4,0);
+  else if(strategy==='anti'){
+    score+=main.filter(n=>n>31).length*4-s.cons*5;
+    if(s.odd===0||s.odd===c.mainPick)score-=8;
+    const tails=new Set(main.map(n=>n%10));score+=tails.size;
+  }
+  return score;
+}
+function generateOne(a){
+  const c=cfg();
+  const pool=[];for(let i=1;i<=c.mainMax;i++)if(!dan.has(i)&&!exc.has(i))pool.push(i);
+  const need=c.mainPick-dan.size;
+  if(pool.length<need)return null;
+  let best=null,bestScore=-1e9;
+  const tries=strategy==='random'?1:260;
+  for(let t=0;t<tries;t++){
+    let cand;
+    if(strategy==='hot'||strategy==='omission'){
+      const w=pool.map(n=>strategy==='hot'?1+a.freq[n]*1.8:1+a.omit[n]*1.1);
+      cand=[...dan,...weightedPick(pool,w,need)].sort((x,y)=>x-y);
+    }else{
+      cand=[...dan,...weightedPick(pool,pool.map(()=>1),need)].sort((x,y)=>x-y);
+    }
+    const sc=scoreCandidate(cand,a);
+    if(sc>bestScore){bestScore=sc;best=cand;}
+  }
+  const spool=Array.from({length:c.specialMax},(_,i)=>i+1);
+  let sw=spool.map(()=>1);
+  if(strategy==='hot')sw=spool.map(n=>1+a.sfreq[n]*1.8);
+  if(strategy==='omission')sw=spool.map(n=>1+a.somit[n]*1.1);
+  const special=weightedPick(spool,sw,c.specialPick).sort((x,y)=>x-y);
+  return{mode,main:best,special,strategy};
+}
+function fmt(r){return r.main.map(pad).join(' ')+' + '+r.special.map(pad).join(' ');}
+function proHookHTML(title,text){
+  return `<div class="hook"><h3>${title} <span class="probadge">Pro</span></h3><p>${text}</p>
+  <a class="btn main" style="display:inline-block;text-decoration:none;padding:11px 24px;font-size:15px" href="https://afdian.com/a/orangetoolbox" target="_blank" rel="noopener">¥9.9/月开通 Pro 解锁</a>
+  <span class="empty" style="margin-left:10px">年付 ¥69，约 ¥5.75/月</span></div>`;
+}
+function renderResults(){
+  if(!results.length){$('results').innerHTML='<p class="empty">还没生成。选一位分析员，点上面的按钮试试。</p>';$('batchHook').innerHTML='';return;}
+  const visible=batchLocked?results.slice(0,20):results;
+  $('results').innerHTML=visible.map((r,i)=>{const s=statsOf(r.main),c=cfg();return `
+  <div class="result"><div class="balls">${r.main.map(n=>ball(n)).join('')}${r.special.map(n=>ball(n,true)).join('')}</div>
+  <div class="stats"><span class="stat">和值 <b>${s.sum}</b></span><span class="stat">奇偶 <b>${s.odd}:${c.mainPick-s.odd}</b></span><span class="stat">大小 <b>${s.big}:${c.mainPick-s.big}</b></span><span class="stat">区间 <b>${s.zones.join('-')}</b></span><span class="stat">跨度 <b>${s.span}</b></span><span class="stat">连号 <b>${s.cons} 组</b></span><span class="stat">AC值 <b>${s.ac}</b></span></div>
+  <div class="ops"><button class="btn" data-copy="${i}">复制这组</button><button class="btn" data-fav="${i}">收藏这组</button></div></div>`;}).join('');
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(fmt(results[+b.dataset.copy])));
+  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{
+    const r=results[+b.dataset.fav];
+    if(favorites.some(f=>f.mode===r.mode&&fmt(f)===fmt(r))){toast('这组已经收藏过了');return;}
+    if(!isPro()&&favorites.filter(f=>f.mode===r.mode).length>=5){
+      $('batchHook').innerHTML=proHookHTML('免费收藏已满 5 组','你已经把免费收藏用满了。开通 Pro 后收藏不限数量，还能分组管理、开奖后批量自动对奖。');
+      $('batchHook').scrollIntoView({behavior:'smooth',block:'center'});return;
+    }
+    favorites.unshift({...r,time:new Date().toLocaleString('zh-CN')});saveFavs();renderFavs();toast('已收藏');
+  });
+  if(batchLocked&&results.length>20){
+    const sums=results.map(r=>statsOf(r.main).sum);
+    const avg=(sums.reduce((a,b)=>a+b,0)/sums.length).toFixed(1);
+    $('batchHook').innerHTML=`<div class="result locked" aria-hidden="true"><div class="balls">${results[20].main.map(n=>ball(n)).join('')}${results[20].special.map(n=>ball(n,true)).join('')}</div><p class="empty">其余 ${results.length-20} 组已生成，解锁后可查看、复制和导出。</p></div>`
+      +proHookHTML(`100 组已生成，先免费看前 20 组`,`整批平均和值 ${avg}，和值范围 ${Math.min(...sums)}–${Math.max(...sums)}。开通 Pro 解锁其余 ${results.length-20} 组，并可按和值、奇偶、区间继续筛选。`);
+  }else $('batchHook').innerHTML='';
+}
+function saveFavs(){localStorage.setItem('orange-lottery-favs',JSON.stringify(favorites));}
+function renderFavs(){
+  const list=favorites.filter(f=>f.mode===mode);
+  $('favDesc').textContent=isPro()?`Pro 已解锁，收藏不限数量（当前 ${list.length} 组）。收藏保存在本机浏览器，换手机或清缓存会丢失，重要号码请导出备份。`:`收藏保存在本机浏览器，不上传。免费版每个彩种可收藏 5 组（当前 ${list.length}/5），Pro 不限数量并可分组、批量对奖。换手机或清缓存会丢失，重要号码请导出备份。`;
+  $('favList').innerHTML=list.length?list.map(f=>{const idx=favorites.indexOf(f);return `
+  <div class="fav"><span>${f.main.map(n=>ball(n,false,true)).join('')}${f.special.map(n=>ball(n,true,true)).join('')}</span>
+  <span class="empty">${f.time||''}</span><button class="btn" data-del="${idx}">删除</button></div>`;}).join('')
+  :'<p class="empty">当前彩种还没有收藏。生成号码后点“收藏这组”。</p>';
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{favorites.splice(+b.dataset.del,1);saveFavs();renderFavs();});
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast('已复制：'+t);}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('已复制');}
+}
+function prizeOf(r,winMain,winSpecial){
+  const m=r.main.filter(n=>winMain.includes(n)).length;
+  const s=r.special.filter(n=>winSpecial.includes(n)).length;
+  if(mode==='ssq'){
+    if(m===6&&s===1)return'一等奖';if(m===6)return'二等奖';if(m===5&&s===1)return'三等奖';
+    if(m===5||(m===4&&s===1))return'四等奖';if(m===4||(m===3&&s===1))return'五等奖';
+    if(s===1)return'六等奖';return'未中奖';
+  }
+  const key=m+'+'+s;
+  const map={'5+2':'一等奖','5+1':'二等奖','5+0':'三等奖','4+2':'四等奖','4+1':'五等奖','3+2':'六等奖','4+0':'七等奖','3+1':'八等奖','2+2':'八等奖','3+0':'九等奖','2+1':'九等奖','1+2':'九等奖','0+2':'九等奖'};
+  return map[key]||'未中奖';
+}
+function checkWin(winMain,winSpecial){
+  const list=favorites.filter(f=>f.mode===mode);
+  if(!list.length){$('checkOut').innerHTML='<p class="empty">当前彩种还没有收藏号码，先生成并收藏几组再来对奖。</p>';return;}
+  $('checkOut').innerHTML=list.map(f=>`<div class="fav"><span>${f.main.map(n=>ball(n,false,true)).join('')}${f.special.map(n=>ball(n,true,true)).join('')}</span><b style="color:#ffd166">${prizeOf(f,winMain,winSpecial)}</b></div>`).join('')
+    +'<p class="desc" style="margin-top:10px">对奖结果仅供核对参考，最终以官方公布和彩票票面为准。</p>';
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{mode=t.dataset.mode;dan.clear();exc.clear();results=[];batchLocked=false;$('deepHook').innerHTML='';renderAll();});
+$('segDan').onclick=()=>{pickMode='dan';$('segDan').classList.add('on');$('segExc').classList.remove('on');};
+$('segExc').onclick=()=>{pickMode='exc';$('segExc').classList.add('on');$('segDan').classList.remove('on');};
+$('clearCustom').onclick=()=>{dan.clear();exc.clear();renderNumGrid();};
+$('genBtn').onclick=()=>{
+  const a=analyze(),count=+$('countSel').value;results=[];batchLocked=false;
+  if(count===100&&!isPro()){
+    if(localStorage.getItem('orange-lottery-batch-trial')==='used'){
+      $('batchHook').innerHTML=proHookHTML('100 组批量生成是 Pro 功能','你已经免费体验过一次批量生成。开通 Pro 后可不限次生成 100 组、按条件筛选并整批复制导出。');
+      $('batchHook').scrollIntoView({behavior:'smooth',block:'center'});return;
+    }
+    localStorage.setItem('orange-lottery-batch-trial','used');batchLocked=true;
+  }
+  const seen=new Set();let guard=0;
+  while(results.length<count&&guard++<600){
+    const r=generateOne(a);
+    if(!r){toast('排除的号码太多了，凑不出一组');return;}
+    if(seen.has(fmt(r)))continue;
+    seen.add(fmt(r));results.push(r);
+  }
+  renderResults();
+  const name=STRATEGIES.find(s=>s.id===strategy).name;
+  toast(name+'已根据最近 '+Math.min(windowSize,draws[mode].length)+' 期生成 '+results.length+' 组'+(batchLocked?'，免费体验先看前 20 组':''));
+};
+$('copyAllBtn').onclick=()=>{
+  if(!results.length){toast('先生成号码');return;}
+  if(batchLocked){toast('免费体验可复制前 20 组，其余开通 Pro 解锁');copyText(results.slice(0,20).map(fmt).join('\n'));return;}
+  copyText(results.map(fmt).join('\n'));
+};
+$('applyDraws').onclick=()=>{
+  const c=cfg(),lines=$('drawInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const parsed=[];
+  for(const line of lines){
+    const nums=(line.match(/\d+/g)||[]).map(Number);
+    if(nums.length<c.mainPick+c.specialPick)continue;
+    const take=nums.slice(-(c.mainPick+c.specialPick));
+    const main=take.slice(0,c.mainPick),special=take.slice(c.mainPick);
+    if(new Set(main).size!==c.mainPick||new Set(special).size!==c.specialPick)continue;
+    if(main.some(n=>n<1||n>c.mainMax)||special.some(n=>n<1||n>c.specialMax))continue;
+    parsed.push({issue:'第'+(parsed.length+1)+'行',date:'',main:main.sort((x,y)=>x-y),special:special.sort((x,y)=>x-y)});
+  }
+  if(parsed.length<3){toast('至少粘贴 3 期有效号码，每行一期');return;}
+  draws[mode]=parsed.slice(0,100);
+  manualOverride=true;localStorage.setItem('orange-lottery-manual','1');
+  localStorage.setItem('orange-lottery-draws',JSON.stringify(draws));
+  results=[];renderAll();toast('已按最近 '+draws[mode].length+' 期重新分析');
+};
+$('resetDraws').onclick=()=>{
+  manualOverride=false;localStorage.removeItem('orange-lottery-manual');
+  draws=JSON.parse(JSON.stringify(BUILTIN));
+  localStorage.setItem('orange-lottery-draws',JSON.stringify(draws));
+  results=[];windowSize=10;renderAll();checkAutoUpdate(true);
+};
+$('checkBtn').onclick=()=>{
+  const c=cfg();
+  const wm=($('winMain').value.match(/\d+/g)||[]).map(Number);
+  const ws=($('winSpecial').value.match(/\d+/g)||[]).map(Number);
+  if(wm.length!==c.mainPick||ws.length!==c.specialPick){toast(`请填 ${c.mainPick} 个${c.mainName}号和 ${c.specialPick} 个${c.specialName}号`);return;}
+  checkWin(wm,ws);
+};
+$('checkLatestBtn').onclick=()=>{const l=draws[mode][0];checkWin(l.main,l.special);toast('已用最近一期 '+l.issue+' 核对');};
+$('exportBtn').onclick=()=>{
+  if(!favorites.length){toast('还没有收藏');return;}
+  const text=favorites.map(f=>CFG[f.mode].name+' '+fmt(f)).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download='橙子选号助手-收藏.txt';a.click();URL.revokeObjectURL(a.href);
+};
+$('clearFavBtn').onclick=()=>{favorites=favorites.filter(f=>f.mode!==mode);saveFavs();renderFavs();toast('已清空当前彩种收藏');};
+document.querySelectorAll('#windowSeg button').forEach(b=>b.onclick=()=>{
+  const w=+b.dataset.window;
+  if(w===10){windowSize=10;$('deepHook').innerHTML='';renderAll();return;}
+  if(isPro()){windowSize=w;$('deepHook').innerHTML='';renderAll();toast('已切换到最近 '+w+' 期深度分析');return;}
+  const a=analyze();
+  if(draws[mode].length>=w&&localStorage.getItem('orange-lottery-deep-trial')!=='used'){
+    localStorage.setItem('orange-lottery-deep-trial','used');
+    windowSize=w;renderAll();
+    $('deepHook').innerHTML=proHookHTML(`正在免费体验最近 ${w} 期深度分析`,'上面的冷热、遗漏、平均和值和区间分布已按 '+w+' 期重新计算。体验结束后，30 / 50 / 100 期深度分析为 Pro 功能。');
+    toast('已切换到最近 '+w+' 期深度分析（免费体验）');return;
+  }
+  const preview=`先给你看个开头：最近 ${Math.min(10,draws[mode].length)} 期最热的是 ${a.hot.slice(0,3).map(pad).join('、')}，平均和值 ${a.avgSum.toFixed(1)}。`;
+  $('deepHook').innerHTML=proHookHTML(`最近 ${w} 期深度分析`,preview+(draws[mode].length<w?' 自动更新上线后本站会保存最近 100 期数据，届时可完整查看。':'')+'开通 Pro 后可随时切换 30 / 50 / 100 期，冷热遗漏算得更稳。');
+  $('deepHook').scrollIntoView({behavior:'smooth',block:'center'});
+});
+async function checkAutoUpdate(showToast){
+  if(manualOverride){if(showToast)toast('当前是手动数据，点“恢复自动更新数据”后才会自动拉取');return;}
+  try{
+    const res=await fetch('data/draws.json?ts='+Date.now(),{cache:'no-store'});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    if(!Array.isArray(data.ssq)||!Array.isArray(data.dlt)||!data.ssq.length||!data.dlt.length)throw new Error('bad data');
+    draws={ssq:data.ssq,dlt:data.dlt};
+    dataUpdatedAt=data.updatedAt||'';
+    localStorage.setItem('orange-lottery-draws',JSON.stringify(draws));
+    localStorage.setItem('orange-lottery-updated-at',dataUpdatedAt);
+    renderAll();
+    if(showToast)toast('已是最新数据：双色球 '+draws.ssq[0].issue+' 期，大乐透 '+draws.dlt[0].issue+' 期');
+  }catch(e){
+    $('autoStatus').textContent='当前显示内置最近 10 期数据。上线到 GitHub Pages 后，每期开奖后会自动更新到最新 100 期。';
+    if(showToast)toast('还没连上自动更新数据，先用内置数据');
+  }
+}
+$('refreshDataBtn').onclick=()=>checkAutoUpdate(true);
+$('redeemBtn').onclick=()=>redeemCode($('redeemInput').value);
+$('redeemInput').addEventListener('keydown',e=>{if(e.key==='Enter')redeemCode($('redeemInput').value);});
+$('proLogoutBtn').onclick=()=>{proState=null;localStorage.removeItem('orange-lottery-pro');windowSize=10;renderAll();toast('已退出 Pro');};
+renderAll();
+checkAutoUpdate(false);
+(function(){
+  const q=new URLSearchParams(location.search);
+  const code=q.get('owner')||q.get('code');
+  if(code){
+    history.replaceState(null,'',location.pathname+location.hash);
+    redeemCode(code);
+  }
+})();
+</script>
+</body>
+</html>
