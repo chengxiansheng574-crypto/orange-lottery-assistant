@@ -5,6 +5,8 @@ Runs in GitHub Actions after each draw night and writes data/draws.json.
 If one source fails, the previous data for that game is kept, so the site
 never goes blank because an official endpoint hiccuped.
 """
+import csv
+import io
 import json
 import sys
 import urllib.request
@@ -24,6 +26,10 @@ DLT_URL = (
     "https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry"
     "?gameNo=85&provinceId=0&pageSize=100&isVerify=1&pageNo=1"
 )
+# 公开数据集兜底：官方接口对机房 IP 返回 403/567 时使用，
+# 该仓库每日 22:35（北京时间）同步官方公告，最近 150 期。
+SSQ_CSV_URL = "https://raw.githubusercontent.com/ai-caipiao/ai-caipiao/main/data/ssq.csv"
+DLT_CSV_URL = "https://raw.githubusercontent.com/ai-caipiao/ai-caipiao/main/data/dlt.csv"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -83,6 +89,58 @@ def parse_dlt(payload):
     return draws[:KEEP]
 
 
+def fetch_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read().decode("utf-8")
+
+
+def parse_csv(text, main_cols, special_cols, main_max, special_max):
+    draws = []
+    for row in csv.DictReader(io.StringIO(text)):
+        try:
+            main = [int(row[c]) for c in main_cols]
+            special = [int(row[c]) for c in special_cols]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if len(set(main)) != len(main) or len(set(special)) != len(special):
+            continue
+        if any(n < 1 or n > main_max for n in main):
+            continue
+        if any(n < 1 or n > special_max for n in special):
+            continue
+        draws.append(
+            {
+                "issue": str(row["issue"]).strip(),
+                "date": str(row.get("draw_date", ""))[:10],
+                "main": sorted(main),
+                "special": sorted(special),
+            }
+        )
+    draws.sort(key=lambda d: d["issue"], reverse=True)
+    return draws[:KEEP]
+
+
+def fetch_ssq_fallback():
+    return parse_csv(
+        fetch_text(SSQ_CSV_URL),
+        ["r1", "r2", "r3", "r4", "r5", "r6"],
+        ["b1"],
+        33,
+        16,
+    )
+
+
+def fetch_dlt_fallback():
+    return parse_csv(
+        fetch_text(DLT_CSV_URL),
+        ["f1", "f2", "f3", "f4", "f5"],
+        ["b1", "b2"],
+        35,
+        12,
+    )
+
+
 def load_existing():
     try:
         return json.loads(OUT.read_text(encoding="utf-8"))
@@ -101,8 +159,16 @@ def main():
             result["ssq"] = ssq
         else:
             errors.append(f"ssq: only {len(ssq)} valid draws")
-    except Exception as exc:  # keep old data, report at the end
-        errors.append(f"ssq: {exc}")
+    except Exception as exc:  # official endpoint blocked: try public dataset
+        try:
+            ssq = fetch_ssq_fallback()
+            if len(ssq) >= 10:
+                result["ssq"] = ssq
+                errors.append(f"ssq official failed ({exc}); used public dataset")
+            else:
+                errors.append(f"ssq: official {exc}; fallback only {len(ssq)} draws")
+        except Exception as exc2:
+            errors.append(f"ssq: official {exc}; fallback {exc2}")
 
     try:
         dlt = parse_dlt(fetch_json(DLT_URL, "https://www.lottery.gov.cn/kj/kjlb.html?dlt"))
@@ -111,14 +177,22 @@ def main():
         else:
             errors.append(f"dlt: only {len(dlt)} valid draws")
     except Exception as exc:
-        errors.append(f"dlt: {exc}")
+        try:
+            dlt = fetch_dlt_fallback()
+            if len(dlt) >= 10:
+                result["dlt"] = dlt
+                errors.append(f"dlt official failed ({exc}); used public dataset")
+            else:
+                errors.append(f"dlt: official {exc}; fallback only {len(dlt)} draws")
+        except Exception as exc2:
+            errors.append(f"dlt: official {exc}; fallback {exc2}")
 
     if not result["ssq"] or not result["dlt"]:
         print("No usable data at all; leaving existing file untouched.", errors)
         return 1
 
     result["updatedAt"] = datetime.now(BEIJING).strftime("%Y-%m-%d %H:%M")
-    result["source"] = "中国福利彩票 / 中国体育彩票官方接口"
+    result["source"] = "福彩/体彩官方接口，失败时用公开数据集 ai-caipiao 每日同步"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     print(
