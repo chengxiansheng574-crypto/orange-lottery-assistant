@@ -1,0 +1,4 @@
+# 明文兑换码绝不入库
+*兑换码*.txt
+codes*.txt
+__pycache__/
